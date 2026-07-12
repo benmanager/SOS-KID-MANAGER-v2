@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Kid Manager Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .sos-button {
+            width: 100%;
+            padding: 40px;
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+            transition: transform 0.2s;
+            margin-bottom: 30px;
+        }
+        
+        .sos-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .sos-button:active {
+            transform: scale(0.95);
+        }
+        
+        .settings-button {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            color: #667eea;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .settings-button:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .pin-input {
+            width: 100%;
+            padding: 15px;
+            font-size: 24px;
+            text-align: center;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            letter-spacing: 10px;
+        }
+        
+        .contact-form {
+            margin-bottom: 20px;
+        }
+        
+        .contact-form input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        
+        .btn-danger {
+            background: #f5576c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e04559;
+        }
+        
+        .btn-secondary {
+            background: #ddd;
+            color: #333;
+        }
+        
+        .btn-secondary:hover {
+            background: #ccc;
+        }
+        
+        .contact-list {
+            margin-top: 20px;
+        }
+        
+        .contact-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .contact-info {
+            flex: 1;
+        }
+        
+        .contact-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .contact-phone {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .status-message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 SOS Kid Manager Pro</h1>
+        
+        <button class="sos-button" id="sosButton">SOS</button>
+        
+        <button class="settings-button" id="settingsButton">⚙️ Réglages (Mode Parent)</button>
+        
+        <div id="statusMessage" class="status-message hidden"></div>
+    </div>
+    
+    <!-- Modal Code PIN -->
+    <div id="pinModal" class="modal">
+        <div class="modal-content">
+            <h2> Code PIN Parent</h2>
+            <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="4">
+            <button class="btn btn-primary" id="validatePinBtn" style="width: 100%;">Valider</button>
+            <button class="btn btn-secondary" id="cancelPinBtn" style="width: 100%; margin-top: 10px;">Annuler</button>
+        </div>
+    </div>
+    
+    <!-- Modal Réglages -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <h2>⚙️ Contacts d'urgence</h2>
+            
+            <div class="contact-form">
+                <input type="text" id="contactName" placeholder="Nom du contact">
+                <input type="tel" id="contactPhone" placeholder="Numéro de téléphone (ex: +33612345678)">
+                <button class="btn btn-primary" id="addContactBtn" style="width: 100%;">Ajouter le contact</button>
+            </div>
+            
+            <div class="contact-list" id="contactList"></div>
+            
+            <button class="btn btn-secondary" id="closeSettingsBtn" style="width: 100%; margin-top: 20px;">Fermer</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const CORRECT_PIN = '2026';
+        const NETLIFY_FUNCTION_URL = 'https://fascinating-sunburst-10923d.netlify.app/.netlify/functions/send-sms';
+        
+        // Éléments DOM
+        const sosButton = document.getElementById('sosButton');
+        const settingsButton = document.getElementById('settingsButton');
+        const pinModal = document.getElementById('pinModal');
+        const settingsModal = document.getElementById('settingsModal');
+        const pinInput = document.getElementById('pinInput');
+        const validatePinBtn = document.getElementById('validatePinBtn');
+        const cancelPinBtn = document.getElementById('cancelPinBtn');
+        const contactName = document.getElementById('contactName');
+        const contactPhone = document.getElementById('contactPhone');
+        const addContactBtn = document.getElementById('addContactBtn');
+        const contactList = document.getElementById('contactList');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const statusMessage = document.getElementById('statusMessage');
+        
+        // Charger les contacts depuis localStorage
+        let emergencyContacts = JSON.parse(localStorage.getItem('emergencyContacts') || '[]');
+        
+        // Afficher les contacts
+        function displayContacts() {
+            contactList.innerHTML = '';
+            emergencyContacts.forEach((contact, index) => {
+                const contactItem = document.createElement('div');
+                contactItem.className = 'contact-item';
+                contactItem.innerHTML = `
+                    <div class="contact-info">
+                        <div class="contact-name">${contact.name}</div>
+                        <div class="contact-phone">${contact.phone}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteContact(${index})">Supprimer</button>
+                `;
+                contactList.appendChild(contactItem);
+            });
+        }
+        
+        // Supprimer un contact
+        function deleteContact(index) {
+            emergencyContacts.splice(index, 1);
+            localStorage.setItem('emergencyContacts', JSON.stringify(emergencyContacts));
+            displayContacts();
+        }
+        
+        // Ajouter un contact
+        addContactBtn.addEventListener('click', () => {
+            const name = contactName.value.trim();
+            const phone = contactPhone.value.trim();
+            
+            if (name && phone) {
+                emergencyContacts.push({ name, phone });
+                localStorage.setItem('emergencyContacts', JSON.stringify(emergencyContacts));
+                contactName.value = '';
+                contactPhone.value = '';
+                displayContacts();
+                showStatus('Contact ajouté avec succès !', 'success');
+            } else {
+                showStatus('Veuillez remplir tous les champs', 'error');
+            }
+        });
+        
+        // Afficher un message de statut
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message status-${type}`;
+            statusMessage.classList.remove('hidden');
+            setTimeout(() => {
+                statusMessage.classList.add('hidden');
+            }, 3000);
+        }
+        
+        // Ouvrir le modal PIN
+        settingsButton.addEventListener('click', () => {
+            pinModal.style.display = 'flex';
+            pinInput.value = '';
+            pinInput.focus();
+        });
+        
+        // Valider le PIN
+        validatePinBtn.addEventListener('click', () => {
+            if (pinInput.value === CORRECT_PIN) {
+                pinModal.style.display = 'none';
+                settingsModal.style.display = 'flex';
+                displayContacts();
+            } else {
+                showStatus('Code PIN incorrect', 'error');
+                pinInput.value = '';
+            }
+        });
+        
+        // Annuler le PIN
+        cancelPinBtn.addEventListener('click', () => {
+            pinModal.style.display = 'none';
+        });
+        
+        // Fermer les modals
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.style.display = 'none';
+        });
+        
+        // Bouton SOS
+        sosButton.addEventListener('click', async () => {
+            if (!navigator.geolocation) {
+                showStatus('La géolocalisation n\'est pas supportée', 'error');
+                return;
+            }
+            
+            showStatus('📍 Récupération de la position GPS...', 'success');
+            
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+                
+                const mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                
+                if (emergencyContacts.length === 0) {
+                    showStatus('Aucun contact d\'urgence configuré', 'error');
+                    return;
+                }
+                
+                const message = ` ALERTE SOS ! Mon enfant a besoin d'aide. Position GPS : ${mapsLink} (Précision: ${Math.round(accuracy)}m)`;
+                
+                showStatus('📱 Envoi des SMS d\'urgence...', 'success');
+                
+                try {
+                    for (const contact of emergencyContacts) {
+                        const response = await fetch(NETLIFY_FUNCTION_URL, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                toPhone: contact.phone,
+                                message: message
+                            })
+                        });
+                        
+                        const result = await response.json();
+                        
+                        if (result.success) {
+                            console.log(`✅ SMS envoyé à ${contact.name} (${contact.phone})`);
+                        } else {
+                            console.error(`❌ Erreur pour ${contact.name}:`, result.error);
+                        }
+                    }
+                    
+                    showStatus('✅ Alertes SMS envoyées à tous vos contacts !', 'success');
+                    
+                } catch (error) {
+                    console.error('Erreur:', error);
+                    showStatus('❌ Erreur lors de l\'envoi des SMS', 'error');
+                }
+                
+            }, (error) => {
+                showStatus('Impossible d\'obtenir la position GPS', 'error');
+            });
+        });
+        
+        // Fermer les modals en cliquant à l'extérieur
+        window.addEventListener('click', (e) => {
+            if (e.target === pinModal) {
+                pinModal.style.display = 'none';
+            }
+            if (e.target === settingsModal) {
+                settingsModal.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
