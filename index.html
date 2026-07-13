@@ -2,28 +2,34 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>SOS Kid Manager Pro</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
         
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: center;
             padding: 20px;
+            touch-action: manipulation;
         }
         
         .container {
             background: white;
-            border-radius: 20px;
+            border-radius: 24px;
             padding: 30px;
             max-width: 500px;
             width: 100%;
@@ -39,40 +45,54 @@
         
         .sos-button {
             width: 100%;
-            padding: 40px;
-            font-size: 32px;
+            padding: 50px 20px;
+            font-size: 36px;
             font-weight: bold;
             color: white;
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             border: none;
             border-radius: 50%;
             cursor: pointer;
-            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
-            transition: transform 0.2s;
-            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(245, 87, 108, 0.5);
+            transition: all 0.3s;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
         }
         
         .sos-button:hover {
-            transform: scale(1.05);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 50px rgba(245, 87, 108, 0.6);
         }
         
         .sos-button:active {
-            transform: scale(0.95);
+            transform: translateY(0);
         }
         
-        .settings-button {
+        .sos-button.counting {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .menu-button {
             width: 100%;
             padding: 15px;
-            font-size: 18px;
+            font-size: 16px;
             color: #667eea;
             background: white;
             border: 2px solid #667eea;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
             transition: all 0.3s;
+            margin-bottom: 10px;
+            font-weight: 600;
         }
         
-        .settings-button:hover {
+        .menu-button:hover {
             background: #667eea;
             color: white;
         }
@@ -88,53 +108,78 @@
             justify-content: center;
             align-items: center;
             z-index: 1000;
+            backdrop-filter: blur(5px);
         }
         
         .modal-content {
             background: white;
             padding: 30px;
-            border-radius: 15px;
-            max-width: 400px;
+            border-radius: 20px;
+            max-width: 450px;
             width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
         }
         
         .modal h2 {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             color: #333;
+            font-size: 24px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
         }
         
         .pin-input {
             width: 100%;
-            padding: 15px;
-            font-size: 24px;
+            padding: 18px;
+            font-size: 32px;
             text-align: center;
-            border: 2px solid #ddd;
-            border-radius: 10px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
             margin-bottom: 20px;
-            letter-spacing: 10px;
+            letter-spacing: 15px;
+            font-weight: bold;
         }
         
-        .contact-form {
-            margin-bottom: 20px;
-        }
-        
-        .contact-form input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 10px;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            font-size: 16px;
+        .pin-input:focus {
+            outline: none;
+            border-color: #667eea;
         }
         
         .btn {
-            padding: 12px 24px;
+            padding: 14px 24px;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             font-size: 16px;
             font-weight: bold;
             transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
         }
         
         .btn-primary {
@@ -156,62 +201,201 @@
         }
         
         .btn-secondary {
-            background: #ddd;
+            background: #e0e0e0;
             color: #333;
         }
         
         .btn-secondary:hover {
-            background: #ccc;
+            background: #d0d0d0;
         }
         
-        .contact-list {
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #38a169;
+        }
+        
+        .contact-list, .history-list {
             margin-top: 20px;
         }
         
-        .contact-item {
+        .contact-item, .history-item {
             background: #f8f9fa;
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 10px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         
-        .contact-info {
+        .contact-info, .history-info {
             flex: 1;
         }
         
-        .contact-name {
+        .contact-name, .history-date {
             font-weight: bold;
             color: #333;
+            margin-bottom: 5px;
         }
         
-        .contact-phone {
+        .contact-phone, .history-status {
             color: #666;
             font-size: 14px;
         }
         
         .status-message {
-            padding: 15px;
-            border-radius: 8px;
+            padding: 16px;
+            border-radius: 10px;
             margin-bottom: 20px;
             text-align: center;
-            font-weight: bold;
+            font-weight: 600;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         
         .status-success {
             background: #d4edda;
             color: #155724;
+            border: 1px solid #c3e6cb;
         }
         
         .status-error {
             background: #f8d7da;
             color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
         }
         
         .hidden {
+            display: none !important;
+        }
+        
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
             display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .countdown-content {
+            text-align: center;
+        }
+        
+        .countdown-number {
+            font-size: 150px;
+            font-weight: bold;
+            color: white;
+            animation: countdownPulse 1s infinite;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        
+        .countdown-text {
+            color: white;
+            font-size: 24px;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+        
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+        }
+        
+        .cancel-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .cancel-button:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 25px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .setting-label {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .setting-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .sos-button {
+                padding: 40px 20px;
+                font-size: 32px;
+            }
         }
     </style>
 </head>
@@ -221,209 +405,526 @@
         
         <button class="sos-button" id="sosButton">SOS</button>
         
-        <button class="settings-button" id="settingsButton">⚙️ Réglages (Mode Parent)</button>
+        <button class="menu-button" id="settingsButton">⚙️ Réglages (Mode Parent)</button>
+        <button class="menu-button" id="historyButton">📋 Historique des Alertes</button>
         
         <div id="statusMessage" class="status-message hidden"></div>
+    </div>
+    
+    <!-- Overlay pour le countdown -->
+    <div class="countdown-overlay" id="countdownOverlay">
+        <div class="countdown-content">
+            <div class="countdown-number" id="countdownNumber">3</div>
+            <div class="countdown-text">Envoi en cours...</div>
+            <button class="cancel-button" id="cancelCountdownBtn">✕ Annuler</button>
+        </div>
     </div>
     
     <!-- Modal Code PIN -->
     <div id="pinModal" class="modal">
         <div class="modal-content">
-            <h2> Code PIN Parent</h2>
-            <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="4">
-            <button class="btn btn-primary" id="validatePinBtn" style="width: 100%;">Valider</button>
-            <button class="btn btn-secondary" id="cancelPinBtn" style="width: 100%; margin-top: 10px;">Annuler</button>
+            <h2>🔒 Code PIN Parent</h2>
+            <input type="password" id="pinInput" class="pin-input" placeholder="••••" maxlength="4" inputmode="numeric">
+            <button class="btn btn-primary" id="validatePinBtn">Valider</button>
+            <button class="btn btn-secondary" id="cancelPinBtn">Annuler</button>
         </div>
     </div>
     
     <!-- Modal Réglages -->
     <div id="settingsModal" class="modal">
         <div class="modal-content">
-            <h2>⚙️ Contacts d'urgence</h2>
+            <h2>⚙️ Réglages</h2>
             
-            <div class="contact-form">
+            <div class="section-title">🔐 Sécurité</div>
+            <div class="setting-item">
+                <span class="setting-label">Code PIN actuel</span>
+                <span class="setting-value" id="currentPinDisplay">2026</span>
+            </div>
+            <button class="btn btn-secondary" id="changePinBtn" style="margin-bottom: 20px;">🔑 Changer le Code PIN</button>
+            
+            <div class="section-title">⏱️ Temporisation</div>
+            <div class="form-group">
+                <label for="countdownSeconds">Délai avant envoi (secondes)</label>
+                <input type="number" id="countdownSeconds" min="1" max="10" value="3">
+            </div>
+            
+            <div class="section-title"> Contacts d'urgence</div>
+            <div class="form-group">
                 <input type="text" id="contactName" placeholder="Nom du contact">
-                <input type="tel" id="contactPhone" placeholder="Numéro de téléphone (ex: +33612345678)">
-                <button class="btn btn-primary" id="addContactBtn" style="width: 100%;">Ajouter le contact</button>
+                <input type="tel" id="contactPhone" placeholder="Numéro (ex: +33612345678)">
+                <button class="btn btn-primary" id="addContactBtn">➕ Ajouter le contact</button>
             </div>
             
             <div class="contact-list" id="contactList"></div>
             
-            <button class="btn btn-secondary" id="closeSettingsBtn" style="width: 100%; margin-top: 20px;">Fermer</button>
+            <button class="btn btn-secondary" id="closeSettingsBtn" style="margin-top: 20px;">Fermer</button>
+        </div>
+    </div>
+    
+    <!-- Modal Historique -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <h2> Historique des Alertes</h2>
+            <div class="history-list" id="historyList"></div>
+            <button class="btn btn-secondary" id="clearHistoryBtn" style="margin-top: 15px;">️ Effacer l'historique</button>
+            <button class="btn btn-secondary" id="closeHistoryBtn">Fermer</button>
+        </div>
+    </div>
+    
+    <!-- Modal Changement PIN -->
+    <div id="changePinModal" class="modal">
+        <div class="modal-content">
+            <h2>🔑 Changer le Code PIN</h2>
+            <div class="form-group">
+                <label for="newPinInput">Nouveau code PIN (4 chiffres)</label>
+                <input type="password" id="newPinInput" class="pin-input" placeholder="••••" maxlength="4" inputmode="numeric">
+            </div>
+            <button class="btn btn-primary" id="saveNewPinBtn">💾 Enregistrer</button>
+            <button class="btn btn-secondary" id="cancelChangePinBtn">Annuler</button>
         </div>
     </div>
 
     <script>
         // Configuration
-        const CORRECT_PIN = '2026';
+        const DEFAULT_PIN = '2026';
+        const DEFAULT_COUNTDOWN = 3;
         const NETLIFY_FUNCTION_URL = 'https://sparkling-tartufo-4074ca.netlify.app/.netlify/functions/send-sms';
         
+        // État de l'application
+        let appState = {
+            pin: localStorage.getItem('sos_pin') || DEFAULT_PIN,
+            countdownSeconds: parseInt(localStorage.getItem('sos_countdown')) || DEFAULT_COUNTDOWN,
+            emergencyContacts: JSON.parse(localStorage.getItem('sos_contacts') || '[]'),
+            alertHistory: JSON.parse(localStorage.getItem('sos_history') || '[]')
+        };
+        
+        // Variables temporaires
+        let countdownInterval;
+        let isCountingDown = false;
+        
         // Éléments DOM
-        const sosButton = document.getElementById('sosButton');
-        const settingsButton = document.getElementById('settingsButton');
-        const pinModal = document.getElementById('pinModal');
-        const settingsModal = document.getElementById('settingsModal');
-        const pinInput = document.getElementById('pinInput');
-        const validatePinBtn = document.getElementById('validatePinBtn');
-        const cancelPinBtn = document.getElementById('cancelPinBtn');
-        const contactName = document.getElementById('contactName');
-        const contactPhone = document.getElementById('contactPhone');
-        const addContactBtn = document.getElementById('addContactBtn');
-        const contactList = document.getElementById('contactList');
-        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
-        const statusMessage = document.getElementById('statusMessage');
+        const elements = {
+            sosButton: document.getElementById('sosButton'),
+            settingsButton: document.getElementById('settingsButton'),
+            historyButton: document.getElementById('historyButton'),
+            countdownOverlay: document.getElementById('countdownOverlay'),
+            countdownNumber: document.getElementById('countdownNumber'),
+            cancelCountdownBtn: document.getElementById('cancelCountdownBtn'),
+            pinModal: document.getElementById('pinModal'),
+            settingsModal: document.getElementById('settingsModal'),
+            historyModal: document.getElementById('historyModal'),
+            changePinModal: document.getElementById('changePinModal'),
+            pinInput: document.getElementById('pinInput'),
+            newPinInput: document.getElementById('newPinInput'),
+            validatePinBtn: document.getElementById('validatePinBtn'),
+            cancelPinBtn: document.getElementById('cancelPinBtn'),
+            saveNewPinBtn: document.getElementById('saveNewPinBtn'),
+            cancelChangePinBtn: document.getElementById('cancelChangePinBtn'),
+            changePinBtn: document.getElementById('changePinBtn'),
+            currentPinDisplay: document.getElementById('currentPinDisplay'),
+            countdownSecondsInput: document.getElementById('countdownSeconds'),
+            contactName: document.getElementById('contactName'),
+            contactPhone: document.getElementById('contactPhone'),
+            addContactBtn: document.getElementById('addContactBtn'),
+            contactList: document.getElementById('contactList'),
+            historyList: document.getElementById('historyList'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+            closeHistoryBtn: document.getElementById('closeHistoryBtn'),
+            statusMessage: document.getElementById('statusMessage')
+        };
         
-        // Charger les contacts depuis localStorage
-        let emergencyContacts = JSON.parse(localStorage.getItem('emergencyContacts') || '[]');
+        // Initialisation
+        function init() {
+            updatePinDisplay();
+            displayContacts();
+            displayHistory();
+            setupEventListeners();
+            showStatus('Application prête', 'success');
+        }
         
-        // Afficher les contacts
-        function displayContacts() {
-            contactList.innerHTML = '';
-            emergencyContacts.forEach((contact, index) => {
-                const contactItem = document.createElement('div');
-                contactItem.className = 'contact-item';
-                contactItem.innerHTML = `
-                    <div class="contact-info">
-                        <div class="contact-name">${contact.name}</div>
-                        <div class="contact-phone">${contact.phone}</div>
-                    </div>
-                    <button class="btn btn-danger" onclick="deleteContact(${index})">Supprimer</button>
-                `;
-                contactList.appendChild(contactItem);
+        // Configuration des événements
+        function setupEventListeners() {
+            // Bouton SOS
+            elements.sosButton.addEventListener('click', handleSOSClick);
+            
+            // Countdown
+            elements.cancelCountdownBtn.addEventListener('click', cancelCountdown);
+            
+            // PIN
+            elements.validatePinBtn.addEventListener('click', validatePin);
+            elements.cancelPinBtn.addEventListener('click', () => elements.pinModal.style.display = 'none');
+            elements.pinInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') validatePin();
+            });
+            
+            // Changement PIN
+            elements.changePinBtn.addEventListener('click', () => {
+                elements.settingsModal.style.display = 'none';
+                elements.changePinModal.style.display = 'flex';
+            });
+            elements.saveNewPinBtn.addEventListener('click', saveNewPin);
+            elements.cancelChangePinBtn.addEventListener('click', () => {
+                elements.changePinModal.style.display = 'none';
+                elements.settingsModal.style.display = 'flex';
+            });
+            elements.newPinInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') saveNewPin();
+            });
+            
+            // Réglages
+            elements.settingsButton.addEventListener('click', openPinModal);
+            elements.closeSettingsBtn.addEventListener('click', () => elements.settingsModal.style.display = 'none');
+            elements.countdownSecondsInput.addEventListener('change', saveCountdownSetting);
+            
+            // Contacts
+            elements.addContactBtn.addEventListener('click', addContact);
+            
+            // Historique
+            elements.historyButton.addEventListener('click', () => {
+                displayHistory();
+                elements.historyModal.style.display = 'flex';
+            });
+            elements.clearHistoryBtn.addEventListener('click', clearHistory);
+            elements.closeHistoryBtn.addEventListener('click', () => elements.historyModal.style.display = 'none');
+            
+            // Fermeture modals
+            window.addEventListener('click', (e) => {
+                if (e.target === elements.pinModal) elements.pinModal.style.display = 'none';
+                if (e.target === elements.settingsModal) elements.settingsModal.style.display = 'none';
+                if (e.target === elements.historyModal) elements.historyModal.style.display = 'none';
+                if (e.target === elements.changePinModal) {
+                    elements.changePinModal.style.display = 'none';
+                    elements.settingsModal.style.display = 'flex';
+                }
             });
         }
         
-        // Supprimer un contact
-        function deleteContact(index) {
-            emergencyContacts.splice(index, 1);
-            localStorage.setItem('emergencyContacts', JSON.stringify(emergencyContacts));
-            displayContacts();
+        // Gestion du bouton SOS
+        function handleSOSClick() {
+            if (isCountingDown) {
+                cancelCountdown();
+            } else {
+                startCountdown();
+            }
         }
         
-        // Ajouter un contact
-        addContactBtn.addEventListener('click', () => {
-            const name = contactName.value.trim();
-            const phone = contactPhone.value.trim();
+        // Démarrer le countdown
+        function startCountdown() {
+            isCountingDown = true;
+            elements.sosButton.classList.add('counting');
+            elements.countdownOverlay.style.display = 'flex';
             
-            if (name && phone) {
-                emergencyContacts.push({ name, phone });
-                localStorage.setItem('emergencyContacts', JSON.stringify(emergencyContacts));
-                contactName.value = '';
-                contactPhone.value = '';
-                displayContacts();
-                showStatus('Contact ajouté avec succès !', 'success');
-            } else {
-                showStatus('Veuillez remplir tous les champs', 'error');
-            }
-        });
-        
-        // Afficher un message de statut
-        function showStatus(message, type) {
-            statusMessage.textContent = message;
-            statusMessage.className = `status-message status-${type}`;
-            statusMessage.classList.remove('hidden');
-            setTimeout(() => {
-                statusMessage.classList.add('hidden');
-            }, 3000);
+            let count = appState.countdownSeconds;
+            elements.countdownNumber.textContent = count;
+            
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    elements.countdownNumber.textContent = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    elements.countdownOverlay.style.display = 'none';
+                    elements.sosButton.classList.remove('counting');
+                    isCountingDown = false;
+                    sendSOSAlert();
+                }
+            }, 1000);
         }
         
-        // Ouvrir le modal PIN
-        settingsButton.addEventListener('click', () => {
-            pinModal.style.display = 'flex';
-            pinInput.value = '';
-            pinInput.focus();
-        });
+        // Annuler le countdown
+        function cancelCountdown() {
+            clearInterval(countdownInterval);
+            elements.countdownOverlay.style.display = 'none';
+            elements.sosButton.classList.remove('counting');
+            isCountingDown = false;
+            showStatus('Envoi annulé', 'warning');
+        }
         
-        // Valider le PIN
-        validatePinBtn.addEventListener('click', () => {
-            if (pinInput.value === CORRECT_PIN) {
-                pinModal.style.display = 'none';
-                settingsModal.style.display = 'flex';
-                displayContacts();
-            } else {
-                showStatus('Code PIN incorrect', 'error');
-                pinInput.value = '';
-            }
-        });
-        
-        // Annuler le PIN
-        cancelPinBtn.addEventListener('click', () => {
-            pinModal.style.display = 'none';
-        });
-        
-        // Fermer les modals
-        closeSettingsBtn.addEventListener('click', () => {
-            settingsModal.style.display = 'none';
-        });
-        
-        // Bouton SOS
-        sosButton.addEventListener('click', async () => {
+        // Envoyer l'alerte SOS
+        async function sendSOSAlert() {
             if (!navigator.geolocation) {
-                showStatus('La géolocalisation n\'est pas supportée', 'error');
+                showStatus('❌ Géolocalisation non supportée', 'error');
                 return;
             }
             
-            showStatus('📍 Récupération de la position GPS...', 'success');
+            showStatus('📍 Acquisition GPS...', 'info');
             
-            navigator.geolocation.getCurrentPosition(async (position) => {
-                const lat = position.coords.latitude;
-                const lng = position.coords.longitude;
-                const accuracy = position.coords.accuracy;
-                
-                const mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
-                
-                if (emergencyContacts.length === 0) {
-                    showStatus('Aucun contact d\'urgence configuré', 'error');
-                    return;
-                }
-                
-                const message = ` ALERTE SOS ! Mon enfant a besoin d'aide. Position GPS : ${mapsLink} (Précision: ${Math.round(accuracy)}m)`;
-                
-                showStatus('📱 Envoi des SMS d\'urgence...', 'success');
-                
-                try {
-                    for (const contact of emergencyContacts) {
-                        const response = await fetch(NETLIFY_FUNCTION_URL, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
-                            body: JSON.stringify({
-                                toPhone: contact.phone,
-                                message: message
-                            })
-                        });
-                        
-                        const result = await response.json();
-                        
-                        if (result.success) {
-                            console.log(`✅ SMS envoyé à ${contact.name} (${contact.phone})`);
-                        } else {
-                            console.error(`❌ Erreur pour ${contact.name}:`, result.error);
-                        }
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    const accuracy = Math.round(position.coords.accuracy);
+                    const mapsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                    
+                    if (appState.emergencyContacts.length === 0) {
+                        showStatus('️ Aucun contact configuré', 'warning');
+                        addToHistory('Échec', 'Aucun contact');
+                        return;
                     }
                     
-                    showStatus('✅ Alertes SMS envoyées à tous vos contacts !', 'success');
+                    const message = `🚨 ALERTE SOS ! Position: ${mapsLink} (Précision: ${accuracy}m)`;
                     
-                } catch (error) {
-                    console.error('Erreur:', error);
-                    showStatus('❌ Erreur lors de l\'envoi des SMS', 'error');
-                }
-                
-            }, (error) => {
-                showStatus('Impossible d\'obtenir la position GPS', 'error');
-            });
-        });
+                    showStatus('📱 Envoi des SMS...', 'info');
+                    
+                    try {
+                        let successCount = 0;
+                        let errorCount = 0;
+                        
+                        for (const contact of appState.emergencyContacts) {
+                            try {
+                                const response = await fetch(NETLIFY_FUNCTION_URL, {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                        toPhone: contact.phone,
+                                        message: message
+                                    })
+                                });
+                                
+                                const result = await response.json();
+                                
+                                if (result.success) {
+                                    successCount++;
+                                    console.log(`✅ SMS envoyé à ${contact.name}`);
+                                } else {
+                                    errorCount++;
+                                    console.error(`❌ Erreur pour ${contact.name}:`, result.error);
+                                }
+                            } catch (error) {
+                                errorCount++;
+                                console.error(`❌ Erreur pour ${contact.name}:`, error);
+                            }
+                        }
+                        
+                        // Ajouter à l'historique
+                        const status = successCount > 0 ? 'Succès' : 'Échec';
+                        const details = `${successCount}/${appState.emergencyContacts.length} SMS envoyés`;
+                        addToHistory(status, details);
+                        
+                        if (successCount > 0) {
+                            showStatus(`✅ ${successCount} SMS envoyé(s) !`, 'success');
+                        } else {
+                            showStatus('❌ Échec envoi SMS', 'error');
+                        }
+                        
+                    } catch (error) {
+                        console.error('Erreur:', error);
+                        showStatus('❌ Erreur réseau', 'error');
+                        addToHistory('Échec', 'Erreur réseau');
+                    }
+                },
+                (error) => {
+                    let errorMessage = 'Position GPS indisponible';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMessage = 'Autorisation refusée';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMessage = 'GPS indisponible';
+                            break;
+                        case error.TIMEOUT:
+                            errorMessage = 'Délai dépassé';
+                            break;
+                    }
+                    showStatus(`❌ ${errorMessage}`, 'error');
+                    addToHistory('Échec', errorMessage);
+                },
+                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+            );
+        }
         
-        // Fermer les modals en cliquant à l'extérieur
-        window.addEventListener('click', (e) => {
-            if (e.target === pinModal) {
-                pinModal.style.display = 'none';
+        // Gestion du PIN
+        function openPinModal() {
+            elements.pinModal.style.display = 'flex';
+            elements.pinInput.value = '';
+            elements.pinInput.focus();
+        }
+        
+        function validatePin() {
+            if (elements.pinInput.value === appState.pin) {
+                elements.pinModal.style.display = 'none';
+                elements.settingsModal.style.display = 'flex';
+                updatePinDisplay();
+                elements.countdownSecondsInput.value = appState.countdownSeconds;
+            } else {
+                showStatus('Code PIN incorrect', 'error');
+                elements.pinInput.value = '';
+                elements.pinInput.focus();
             }
-            if (e.target === settingsModal) {
-                settingsModal.style.display = 'none';
+        }
+        
+        function saveNewPin() {
+            const newPin = elements.newPinInput.value.trim();
+            
+            if (newPin.length !== 4 || !/^\d+$/.test(newPin)) {
+                showStatus('Le PIN doit contenir 4 chiffres', 'error');
+                return;
             }
-        });
+            
+            appState.pin = newPin;
+            localStorage.setItem('sos_pin', newPin);
+            elements.changePinModal.style.display = 'none';
+            elements.settingsModal.style.display = 'flex';
+            updatePinDisplay();
+            showStatus('Code PIN modifié', 'success');
+        }
+        
+        function updatePinDisplay() {
+            elements.currentPinDisplay.textContent = appState.pin;
+        }
+        
+        function saveCountdownSetting() {
+            const seconds = parseInt(elements.countdownSecondsInput.value);
+            if (seconds >= 1 && seconds <= 10) {
+                appState.countdownSeconds = seconds;
+                localStorage.setItem('sos_countdown', seconds);
+                showStatus(`Délai: ${seconds}s`, 'success');
+            }
+        }
+        
+        // Gestion des contacts
+        function addContact() {
+            const name = elements.contactName.value.trim();
+            const phone = elements.contactPhone.value.trim().replace(/\s/g, '');
+            
+            if (!name || !phone) {
+                showStatus('Remplissez tous les champs', 'error');
+                return;
+            }
+            
+            const phoneRegex = /^\+?[0-9]{10,15}$/;
+            if (!phoneRegex.test(phone)) {
+                showStatus('Numéro invalide (ex: +33612345678)', 'error');
+                return;
+            }
+            
+            appState.emergencyContacts.push({ name, phone });
+            localStorage.setItem('sos_contacts', JSON.stringify(appState.emergencyContacts));
+            
+            elements.contactName.value = '';
+            elements.contactPhone.value = '';
+            
+            displayContacts();
+            showStatus('Contact ajouté', 'success');
+        }
+        
+        function deleteContact(index) {
+            appState.emergencyContacts.splice(index, 1);
+            localStorage.setItem('sos_contacts', JSON.stringify(appState.emergencyContacts));
+            displayContacts();
+            showStatus('Contact supprimé', 'success');
+        }
+        
+        function displayContacts() {
+            elements.contactList.innerHTML = '';
+            
+            if (appState.emergencyContacts.length === 0) {
+                elements.contactList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon"></div>
+                        <p>Aucun contact d'urgence</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            appState.emergencyContacts.forEach((contact, index) => {
+                const item = document.createElement('div');
+                item.className = 'contact-item';
+                item.innerHTML = `
+                    <div class="contact-info">
+                        <div class="contact-name">${escapeHtml(contact.name)}</div>
+                        <div class="contact-phone">${escapeHtml(contact.phone)}</div>
+                    </div>
+                    <button class="btn btn-danger" onclick="deleteContact(${index})" style="width: auto; padding: 8px 16px; margin: 0;">Supprimer</button>
+                `;
+                elements.contactList.appendChild(item);
+            });
+        }
+        
+        // Gestion de l'historique
+        function addToHistory(status, details) {
+            const alert = {
+                date: new Date().toISOString(),
+                status,
+                details
+            };
+            
+            appState.alertHistory.unshift(alert);
+            if (appState.alertHistory.length > 50) {
+                appState.alertHistory = appState.alertHistory.slice(0, 50);
+            }
+            
+            localStorage.setItem('sos_history', JSON.stringify(appState.alertHistory));
+        }
+        
+        function displayHistory() {
+            elements.historyList.innerHTML = '';
+            
+            if (appState.alertHistory.length === 0) {
+                elements.historyList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <p>Aucune alerte dans l'historique</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            appState.alertHistory.forEach((alert, index) => {
+                const date = new Date(alert.date);
+                const dateStr = date.toLocaleString('fr-FR', {
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div class="history-info">
+                        <div class="history-date">${dateStr}</div>
+                        <div class="history-status">${escapeHtml(alert.details)}</div>
+                    </div>
+                    <div style="font-size: 24px; margin-left: 10px;">
+                        ${alert.status === 'Succès' ? '✅' : '❌'}
+                    </div>
+                `;
+                elements.historyList.appendChild(item);
+            });
+        }
+        
+        function clearHistory() {
+            if (confirm('Effacer tout l\'historique ?')) {
+                appState.alertHistory = [];
+                localStorage.setItem('sos_history', '[]');
+                displayHistory();
+                showStatus('Historique effacé', 'success');
+            }
+        }
+        
+        // Utilitaires
+        function showStatus(message, type) {
+            elements.statusMessage.textContent = message;
+            elements.statusMessage.className = `status-message status-${type}`;
+            elements.statusMessage.classList.remove('hidden');
+            
+            setTimeout(() => {
+                elements.statusMessage.classList.add('hidden');
+            }, 5000);
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Démarrage
+        init();
     </script>
 </body>
 </html>
